@@ -34,7 +34,7 @@ const INITIAL_DESIGN: TicketDesign = {
   scale: 1.15,
   offsetX: 0,
   offsetY: 0,
-  name: 'TICKET HOLDER',
+  name: 'TODAY'S CAST',
   nameFont: 'var(--font-noto-serif), serif',
   fontWeight: 700,
   photoDataUrl: null,
@@ -296,7 +296,7 @@ function TicketArtwork({ design, svgRef }: { design: TicketDesign; svgRef?: Reac
 
         {/* Printed perforation line near the lower ticket section. */}
         <line x1="40" y1="633" x2="360" y2="633" stroke={design.accentColor} strokeWidth="1.5" strokeDasharray="4 5" />
-        <text x="200" y="658" textAnchor="middle" fill={design.textColor} fontFamily="Georgia, 'Times New Roman', serif" fontSize="11" letterSpacing="3.2">TICKET HOLDER</text>
+        <text x="200" y="658" textAnchor="middle" fill={design.textColor} fontFamily="Georgia, 'Times New Roman', serif" fontSize="11" letterSpacing="3.2">TODAY'S CAST</text>
         <text
   data-name-text="true"
   x="200"
@@ -426,7 +426,7 @@ useEffect(() => {
     setDesign(INITIAL_DESIGN);
     if (fileInputRef.current) fileInputRef.current.value = '';
     if (backgroundFileInputRef.current) backgroundFileInputRef.current.value = '';
-    setToast('티켓을 초기 상태로 되돌렸어요.');
+    setToast('캐스팅 보드를 초기 상태로 되돌렸어요.');
     window.setTimeout(() => setToast(''), 2200);
   }, []);
 
@@ -441,7 +441,7 @@ useEffect(() => {
     try {
       const dataUrl = await readFileAsDataUrl(file);
       update({ photoDataUrl: dataUrl, photoScale: 1, photoX: 0, photoY: 0 });
-      setToast('사진을 티켓에 적용했어요.');
+      setToast('사진을 캐스팅 보드에 적용했어요.');
     } catch {
       setToast('사진을 불러오지 못했습니다.');
     }
@@ -660,9 +660,9 @@ if (originalName && nameStyle && design.name.trim()) {
     <main className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <div className="brand-kicker">THE HODO THEATER · TICKET STUDIO</div>
+          <div className="brand-kicker">HODO THEATER · CASTING BOARD STUDIO</div>
           <div className="brand-logo"><img src="/the-nutcracker-logo.png" alt="The Nutcracker" /></div>
-          <p>나만의 기념 티켓을 만들어 보세요.</p>
+          <p>나만의 기념 캐스팅 보드를 만들어 보세요.</p>
         </div>
         <div className="top-actions">
           <button className="button button-light" type="button" onClick={resetDesign}><span aria-hidden="true">↺</span> 초기화</button>
@@ -673,17 +673,17 @@ if (originalName && nameStyle && design.name.trim()) {
         <aside className="controls-card">
           <div className="card-heading">
             <span className="heading-icon">✶</span>
-            <div><h2>티켓 설정</h2><p>필요한 정보만 간단하게 편집하세요.</p></div>
+            <div><h2>캐스팅 보드 설정</h2><p>필요한 정보만 간단하게 편집하세요.</p></div>
           </div>
 
           <details className="control-section" open>
             <summary className="section-heading"><span>01 · 크기와 위치</span><small>비율 고정</small></summary>
             <label className="range-field">
-              <span className="range-label"><span>티켓 크기</span><strong>{Math.round((design.scale / 1.15) * 100)}%</strong></span>
+              <span className="range-label"><span>캐스팅 보드 크기</span><strong>{Math.round((design.scale / 1.15) * 100)}%</strong></span>
               <input type="range" min="80" max="120" step="1" value={Math.round((design.scale / 1.15) * 100)} onChange={(e) => update({ scale: Number(e.target.value) / 100 * 1.15, offsetX: 0, offsetY: 0 })} />
               <span className="range-ends"><span>80%</span><span>120%</span></span>
             </label>
-            <p className="helper">크기를 바꾸면 티켓이 자동으로 중앙에 정렬됩니다.</p>
+            <p className="helper">크기를 바꾸면 캐스팅 보드가 자동으로 중앙에 정렬됩니다.</p>
             <label className="range-field position-field">
               <span className="range-label"><span>좌우 위치</span><strong>{design.offsetX > 0 ? '+' : ''}{design.offsetX}px</strong></span>
               <input type="range" min={-xLimit} max={xLimit} step="1" value={design.offsetX} onChange={(e) => update({ offsetX: Number(e.target.value) })} />
@@ -869,7 +869,7 @@ if (originalName && nameStyle && design.name.trim()) {
   </summary>
 
   <label className="form-label" htmlFor="ticket-name">
-    티켓에 표시할 이름
+    캐스팅 보드에 표시할 이름
   </label>
   <input
     id="ticket-name"
@@ -981,8 +981,8 @@ if (originalName && nameStyle && design.name.trim()) {
                 </button>
               ))}
             </div>
-            <ColorField label="티켓 바탕색" value={design.ticketColor} onChange={(ticketColor) => update({ ticketColor })} />
-            <ColorField label="티켓 외곽선" value={design.inkColor} onChange={(inkColor) => update({ inkColor })} />
+            <ColorField label="캐스팅 보드 바탕색" value={design.ticketColor} onChange={(ticketColor) => update({ ticketColor })} />
+            <ColorField label="캐스팅 보드 외곽선" value={design.inkColor} onChange={(inkColor) => update({ inkColor })} />
             <ColorField label="프로필 외곽선" value={design.borderColor} onChange={(borderColor) => update({ borderColor })} />
             <ColorField label="글씨·로고 색상" value={design.textColor} onChange={(textColor) => update({ textColor })} />
             <ColorField label="안쪽 선·절취선" value={design.accentColor} onChange={(accentColor) => update({ accentColor })} />
@@ -1044,7 +1044,7 @@ if (originalName && nameStyle && design.name.trim()) {
             </div>
 
             <label className="range-field">
-              <span className="range-label"><span>티켓 배경 투명도</span><strong>{Math.round((design.ticketOpacity ?? 1) * 100)}%</strong></span>
+              <span className="range-label"><span>캐스팅 보드 배경 투명도</span><strong>{Math.round((design.ticketOpacity ?? 1) * 100)}%</strong></span>
               <input
                 type="range"
                 min="0"
@@ -1064,7 +1064,7 @@ if (originalName && nameStyle && design.name.trim()) {
 
         <section className="preview-card">
           <div className="preview-heading">
-            <div><div className="eyebrow">YOUR INVITATION</div><h2>티켓 미리보기</h2><p>편집한 내용이 즉시 반영됩니다.</p></div>
+            <div><div className="eyebrow">YOUR INVITATION</div><h2>캐스팅 보드 미리보기</h2><p>편집한 내용이 즉시 반영됩니다.</p></div>
             <div className="canvas-spec"><span className="live-dot" /> 1600 × 1600px <b>PNG</b></div>
           </div>
           <div className={`artboard ${design.transparentBackground ? 'checkerboard' : ''}`} style={!design.transparentBackground ? { backgroundColor: design.canvasColor } : undefined}>
@@ -1078,7 +1078,7 @@ if (originalName && nameStyle && design.name.trim()) {
         </section>
       </div>
 
-      <footer className="site-footer"><span>THE NUTCRACKER · TICKET STUDIO</span><span>ⓒ胡桃劇場</span></footer>
+      <footer className="site-footer"><span>THE NUTCRACKER · CASTING BOARD STUDIO</span><span>ⓒ胡桃劇場</span></footer>
 
       {previewOpen && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setPreviewOpen(false); }}>
         <section className="preview-modal" role="dialog" aria-modal="true" aria-labelledby="final-preview-title">
