@@ -864,7 +864,7 @@ if (originalName && nameStyle && design.name.trim()) {
     
 <details className="control-section" open>
   <summary className="section-heading">
-    <span>03 · 예매자 이름</span>
+    <span>03 · 배우 이름</span>
     <small>텍스트 편집</small>
   </summary>
 
