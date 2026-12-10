@@ -34,7 +34,7 @@ const INITIAL_DESIGN: TicketDesign = {
   scale: 1.15,
   offsetX: 0,
   offsetY: 0,
-  name: 'TODAY'S CAST',
+  name: "TODAY'S CAST",
   nameFont: 'var(--font-noto-serif), serif',
   fontWeight: 700,
   photoDataUrl: null,
