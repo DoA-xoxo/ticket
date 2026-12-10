@@ -44,9 +44,9 @@ const nanumPen = Nanum_Pen_Script({
   display: 'swap',
 });
 
-export const metadata: Metadata = {
-  title: 'Hodo Ticket Studio',
-  description: '티켓을 직접 디자인하고 PNG로 저장하세요.',
+export const metadata = {
+  title: "HODO CASTING BOARD studio",
+  description: "나만의 캐스팅 보드를 만들어 보세요.",
 };
 
 export default function RootLayout({
