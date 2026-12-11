@@ -1064,7 +1064,7 @@ if (originalName && nameStyle && design.name.trim()) {
 
         <section className="preview-card">
           <div className="preview-heading">
-            <div><div className="eyebrow">YOUR INVITATION</div><h2>캐스팅 보드 미리보기</h2><p>편집한 내용이 즉시 반영됩니다.</p></div>
+            <div><div className="eyebrow">YOUR INVITATION</div><h2>미리보기</h2><p>편집한 내용이 즉시 반영됩니다.</p></div>
             <div className="canvas-spec"><span className="live-dot" /> 1600 × 1600px <b>PNG</b></div>
           </div>
           <div className={`artboard ${design.transparentBackground ? 'checkerboard' : ''}`} style={!design.transparentBackground ? { backgroundColor: design.canvasColor } : undefined}>
