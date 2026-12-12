@@ -325,6 +325,18 @@ function readFileAsDataUrl(file: File): Promise<string> {
   });
 }
 
+
+function waitForImageLoad(image: HTMLImageElement, src: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    image.onload = () => resolve();
+    image.onerror = () => reject(new Error('이미지를 불러오지 못했습니다.'));
+    image.src = src;
+
+    // Some mobile browsers complete cached images before handlers can observe load.
+    if (image.complete && image.naturalWidth > 0) resolve();
+  });
+}
+
 async function urlToDataUrl(url: string): Promise<string> {
   if (url.startsWith('data:')) return url;
   const response = await fetch(url);
@@ -457,12 +469,15 @@ const downloadPng = useCallback(async () => {
 
   let svgUrl = '';
   let downloadUrl = '';
+  let exportStage = '디자인 준비';
 
   try {
     const originalSvg = svgRef.current;
 
+    exportStage = '글꼴 준비';
     await document.fonts.ready;
 
+    exportStage = 'SVG 복사';
     const clone = originalSvg.cloneNode(true) as SVGSVGElement;
 
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
@@ -513,6 +528,7 @@ const embeddedImages = Array.from(
   clone.querySelectorAll('image')
 );
 
+exportStage = '이미지 준비';
 await Promise.all(
   embeddedImages.map(async (imageElement) => {
     const href =
@@ -535,8 +551,7 @@ await Promise.all(
 
     // PNG 변환 전에 이미지가 정상적으로 로드되는지 확인
     const probe = new Image();
-    probe.src = imageUrl;
-    await probe.decode();
+    await waitForImageLoad(probe, imageUrl);
 
     // Safari 호환성을 위해 두 가지 참조 형식을 모두 지정
     imageElement.setAttribute('href', imageUrl);
@@ -549,6 +564,7 @@ await Promise.all(
 );
 
 
+    exportStage = '티켓 이미지 변환';
     const svgText = new XMLSerializer().serializeToString(clone);
     const svgBlob = new Blob([svgText], {
       type: 'image/svg+xml;charset=utf-8',
@@ -558,10 +574,9 @@ await Promise.all(
 
     const image = new Image();
     image.decoding = 'async';
-    image.src = svgUrl;
+    await waitForImageLoad(image, svgUrl);
 
-    await image.decode();
-
+    exportStage = 'PNG 생성';
     const canvas = document.createElement('canvas');
     canvas.width = 1600;
     canvas.height = 1600;
@@ -620,6 +635,7 @@ if (originalName && nameStyle && design.name.trim()) {
       );
     });
 
+    exportStage = '파일 저장';
     downloadUrl = URL.createObjectURL(png);
 
     const link = document.createElement('a');
@@ -631,13 +647,15 @@ if (originalName && nameStyle && design.name.trim()) {
 
     setToast('PNG를 저장했어요.');
   } catch (error) {
-    console.error(error);
-    setToast('다운로드에 실패했어요. 잠시 후 다시 시도해 주세요.');
+    console.error(`[PNG export: ${exportStage}]`, error);
+    setToast(`${exportStage} 단계에서 실패했어요. 다시 시도해 주세요.`);
   } finally {
     if (svgUrl) URL.revokeObjectURL(svgUrl);
 
     if (downloadUrl) {
-      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      // Mobile Chrome may start consuming the Blob URL after the click handler returns.
+      // Keep it alive longer so the download is not interrupted on Android devices.
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 60000);
     }
 
     setIsDownloading(false);
