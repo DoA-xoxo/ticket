@@ -585,7 +585,34 @@ await Promise.all(
     const probe = new Image();
     await waitForImageLoad(probe, imageUrl);
 
-    // Safari 호환성을 위해 두 가지 참조 형식을 모두 지정
+    // Android 일부 브라우저는 SVG filter(feFlood/feComposite)를
+    // SVG 이미지의 캔버스 렌더링 중 처리하지 못하므로,
+    // 로고와 스탬프의 알파 채널 색상을 미리 PNG에 입혀 필터를 제거한다.
+    const tintColor = imageElement.hasAttribute('data-logo-image')
+      ? design.textColor
+      : imageElement.hasAttribute('data-stamp-image')
+      ? design.stampColor
+      : null;
+
+    if (tintColor) {
+      const tintedCanvas = document.createElement('canvas');
+      tintedCanvas.width = probe.naturalWidth;
+      tintedCanvas.height = probe.naturalHeight;
+      const tintedContext = tintedCanvas.getContext('2d');
+
+      if (!tintedContext) {
+        throw new Error('이미지 색상을 처리할 수 없습니다.');
+      }
+
+      tintedContext.drawImage(probe, 0, 0);
+      tintedContext.globalCompositeOperation = 'source-in';
+      tintedContext.fillStyle = tintColor;
+      tintedContext.fillRect(0, 0, tintedCanvas.width, tintedCanvas.height);
+      imageUrl = tintedCanvas.toDataURL('image/png');
+      imageElement.removeAttribute('filter');
+    }
+
+    // Safari 및 Android 호환성을 위해 두 가지 참조 형식을 모두 지정
     imageElement.setAttribute('href', imageUrl);
     imageElement.setAttributeNS(
       xlinkNS,
