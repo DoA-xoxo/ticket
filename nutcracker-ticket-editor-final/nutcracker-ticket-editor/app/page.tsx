@@ -337,6 +337,38 @@ function waitForImageLoad(image: HTMLImageElement, src: string): Promise<void> {
   });
 }
 
+
+async function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob> {
+  // Prefer toBlob, but fall back to a data URL for mobile browsers that return null.
+  if (typeof canvas.toBlob === 'function') {
+    try {
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob(
+          (result) => result && result.size > 0
+            ? resolve(result)
+            : reject(new Error('toBlob가 빈 PNG를 반환했습니다.')),
+          'image/png'
+        );
+      });
+      return blob;
+    } catch (error) {
+      console.warn('toBlob 실패, data URL 방식으로 재시도합니다.', error);
+    }
+  }
+
+  const dataUrl = canvas.toDataURL('image/png');
+  if (!dataUrl.startsWith('data:image/png')) {
+    throw new Error('PNG 데이터 URL을 생성하지 못했습니다.');
+  }
+
+  const response = await fetch(dataUrl);
+  const blob = await response.blob();
+  if (!blob.size) {
+    throw new Error('변환된 PNG 파일이 비어 있습니다.');
+  }
+  return blob;
+}
+
 async function urlToDataUrl(url: string): Promise<string> {
   if (url.startsWith('data:')) return url;
   const response = await fetch(url);
@@ -587,6 +619,7 @@ await Promise.all(
       throw new Error('이미지를 내보낼 수 없습니다.');
     }
 
+    exportStage = '캔버스 그리기';
     context.drawImage(image, 0, 0, 1600, 1600);
     
 if (originalName && nameStyle && design.name.trim()) {
@@ -625,15 +658,8 @@ if (originalName && nameStyle && design.name.trim()) {
 }
 
 
-    const png = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(
-        (blob) =>
-          blob
-            ? resolve(blob)
-            : reject(new Error('PNG 생성에 실패했습니다.')),
-        'image/png'
-      );
-    });
+    exportStage = 'PNG 인코딩';
+    const png = await canvasToPngBlob(canvas);
 
     exportStage = '파일 저장';
     downloadUrl = URL.createObjectURL(png);
